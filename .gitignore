@@ -1,0 +1,15 @@
+.env
+TU/
+music_assistant.txt
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.aider*
+.vscode
+settings.json
+test.py
+*wav
+.vscode
+.continue
+*dll

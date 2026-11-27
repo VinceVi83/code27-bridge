@@ -1,2 +1,2 @@
-# codie-bridge
-Brige between Alisu ecosystem and codie27-API
+# code27-bridge
+Bridge between Alisu ecosystem and codie27-api

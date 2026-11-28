@@ -271,15 +271,19 @@ def restart_all():
     return {"status": "restarted"}
 
 
+def device_error(e):
+    """503 if the device refuses (screen off, chat blocked), 502 otherwise."""
+    blocked = isinstance(e, RuntimeError) or (isinstance(e, APIError) and e.status == 409)
+    logger.warning("device refused: %s", e) if blocked else logger.exception("request failed")
+    return HTTPException(status_code=503 if blocked else 502, detail=str(e))
+
 @app.post("/speak")
 def speak(req: SpeakRequest):
     api = get_api()
     try:
         return {"result": api.speak(req.text, timeout=req.timeout)}
     except Exception as e:
-        logger.exception("speak failed")
-        raise HTTPException(status_code=502, detail=str(e))
-
+        raise device_error(e)
 
 @app.post("/chat")
 def chat(req: ChatRequest):
@@ -287,22 +291,16 @@ def chat(req: ChatRequest):
     try:
         return {"result": api.chat(req.text, timeout=req.timeout, speech=req.speech)}
     except Exception as e:
-        logger.exception("chat failed")
-        raise HTTPException(status_code=502, detail=str(e))
-
+        raise device_error(e)
 
 @app.get("/health")
 def health():
     return {"bridge": {"state": _bridge.state.value if _bridge else "not_started",
                        "last_error": _bridge.last_error if _bridge else None}}
 
-
 @app.post("/bridge/restart")
 def bridge_restart():
     return restart_all()
 
-
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     uvicorn.run(app, host="0.0.0.0", port=cfg.common.code27.bridge_port)

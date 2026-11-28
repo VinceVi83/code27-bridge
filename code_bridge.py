@@ -277,6 +277,17 @@ def device_error(e):
     logger.warning("device refused: %s", e) if blocked else logger.exception("request failed")
     return HTTPException(status_code=503 if blocked else 502, detail=str(e))
 
+class ScreenRequest(BaseModel):
+    on: bool
+
+@app.put("/screen")
+def screen(req: ScreenRequest):
+    api = get_api()
+    try:
+        return {"result": api.set_screen(req.on)}
+    except Exception as e:
+        raise device_error(e)
+
 @app.post("/speak")
 def speak(req: SpeakRequest):
     api = get_api()
@@ -301,6 +312,60 @@ def health():
 @app.post("/bridge/restart")
 def bridge_restart():
     return restart_all()
+
+class PromptSettingsRequest(BaseModel):
+    settings: dict[str, bool]
+
+class SystemPromptRequest(BaseModel):
+    system_prompt: str
+
+@app.get("/prompt-settings")
+def get_prompt_settings():
+    api = get_api()
+    try:
+        return {"result": api.get_prompt_settings()}
+    except Exception as e:
+        raise device_error(e)
+
+@app.put("/prompt-settings")
+def set_prompt_settings(req: PromptSettingsRequest):
+    api = get_api()
+    try:
+        return {"result": api.set_prompt_settings(req.settings)}
+    except Exception as e:
+        raise device_error(e)
+
+@app.get("/system-prompt")
+def get_system_prompt():
+    api = get_api()
+    try:
+        return {"result": api.get_system_prompt()}
+    except Exception as e:
+        raise device_error(e)
+
+@app.put("/system-prompt")
+def set_system_prompt(req: SystemPromptRequest):
+    api = get_api()
+    try:
+        return {"result": api.set_system_prompt(req.system_prompt)}
+    except Exception as e:
+        raise device_error(e)
+
+@app.get("/screen")
+def get_screen_state():
+    api = get_api()
+    try:
+        return {"result": api.get_screen()}
+    except Exception as e:
+        raise device_error(e)
+
+@app.get("/state")
+def get_state():
+    api = get_api()
+    try:
+        return {"result": api.get_state()}
+    except Exception as e:
+        raise device_error(e)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=cfg.common.code27.bridge_port)

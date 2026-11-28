@@ -123,6 +123,9 @@ class LocalAPI:
         print("Chat submitted. Turn ID: " + turn_id, flush=True)
         task = self.wait_for_completion("/v1/api/data/user/chat/turns/" + turn_id, timeout)
         return [task["assistant_text"]]
+    
+    def set_screen(self, on: bool):
+        return self.request("PUT", "/v1/api/data/user/device/screen", {"on": on})["data"]
 
     def wait_for_completion(self, path, timeout):
         deadline = time.monotonic() + timeout
@@ -139,6 +142,24 @@ class LocalAPI:
                 reason = " (" + error["reason"] + ")" if error.get("reason") else ""
                 raise RuntimeError("Task stopped [" + code + "]" + reason + ": " + (error.get("message") or task["state"]))
             time.sleep(min(1, max(0, deadline - time.monotonic())))
+
+    def get_prompt_settings(self):
+        return self.request("GET", "/v1/api/data/user/ai/prompt-settings", None)["data"]
+
+    def set_prompt_settings(self, settings: dict[str, bool]):
+        return self.request("PUT", "/v1/api/data/user/ai/prompt-settings", settings)["data"]
+
+    def get_system_prompt(self):
+        return self.request("GET", "/v1/api/data/user/ai/system-prompt", None)["data"]
+
+    def set_system_prompt(self, system_prompt: str):
+        return self.request("PUT", "/v1/api/data/user/ai/system-prompt", {"system_prompt": system_prompt})["data"]
+
+    def get_screen(self):
+        return self.request("GET", "/v1/api/data/user/device/screen", None)["data"]
+
+    def get_state(self):
+        return self.request("GET", "/v1/api/data/user/device/state", None)["data"]
 
 def main():
     parser = argparse.ArgumentParser(add_help=False)

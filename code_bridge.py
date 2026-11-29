@@ -60,8 +60,19 @@ def build_catalog(rev):
         "enabled": True,
         "tools": [
             {
+                "name": "ask_coffee",
+                "version": "v1",
+                "description": "Route control coffee machine requests verbatim.",
+                "parameters": SCHEMA,
+                "result_schema": RESULT_SCHEMA,
+                "risk": "read",
+                "idempotent": False,
+                "confirmation_required": False,
+                "timeout_ms": 20000,
+            },
+            {
                 "name": "ask_mcp",
-                "version": "v2",
+                "version": "v3",
                 "description": "Route calendar/weather requests verbatim.",
                 "parameters": SCHEMA,
                 "result_schema": RESULT_SCHEMA,
@@ -191,7 +202,7 @@ class Bridge:
     def _handle_invoke(self, c):
         inv = c["invocation_id"]
         try:
-            if c["name"] == "ask_mcp":
+            if c["name"] == "ask_mcp" or c["name"] == "ask_coffee":
                 text = Utils.call_ask(c["arguments"]["request_str"])
                 logger.info("Generated text: %s", text)
                 return {"invocation_id": inv, "status": "succeeded", "data": {"text": text}}
@@ -364,6 +375,14 @@ def get_state():
     api = get_api()
     try:
         return {"result": api.get_state()}
+    except Exception as e:
+        raise device_error(e)
+
+@app.put("/mode/live")
+def set_live_mode():
+    api = get_api()
+    try:
+        return {"result": api.set_live_mode()}
     except Exception as e:
         raise device_error(e)
 

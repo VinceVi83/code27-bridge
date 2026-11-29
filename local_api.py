@@ -24,7 +24,7 @@ import uuid
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlsplit, urlencode
 from urllib.request import Request, urlopen
-
+import uuid
 from common.conf_manager import cfg
 
 
@@ -160,6 +160,10 @@ class LocalAPI:
 
     def get_state(self):
         return self.request("GET", "/v1/api/data/user/device/state", None)["data"]
+
+    def set_live_mode(self):
+        return self.request("PUT", "/v1/api/data/user/device/mode", {"game_mode": "LIVE"})["data"]
+
 
 def main():
     parser = argparse.ArgumentParser(add_help=False)
